@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="496" viewBox="0 0 680 496" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <title>逐帧渲染与背压流程</title>
+  <desc>每帧先通过 CDP 调用 renderStage 重绘并截取 JPEG，再写入 ffmpeg 管道；写入返回 false 时等待 drain 事件，返回 true 时直接继续下一帧，循环结束后输出视频。</desc>
+  <defs>
+    <marker id="arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#8a94a6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="680" height="496" fill="#ffffff"/>
+
+  <rect x="120" y="40" width="440" height="56" rx="8" fill="#eaf2ff" stroke="#6b9eff" stroke-width="0.5"/>
+  <text x="340" y="60" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#15315f">计算秒数并重绘画布</text>
+  <text x="340" y="79" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#4c6a94">CDP 调 renderStage(帧序号 / fps)</text>
+  <line x1="340" y1="96" x2="340" y2="127" stroke="#8a94a6" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+
+  <rect x="120" y="130" width="440" height="56" rx="8" fill="#eaf2ff" stroke="#6b9eff" stroke-width="0.5"/>
+  <text x="340" y="150" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#15315f">截取当前画面为 JPEG</text>
+  <text x="340" y="169" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#4c6a94">captureScreenshot + clip 1920×1080</text>
+  <line x1="340" y1="186" x2="340" y2="217" stroke="#8a94a6" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+
+  <rect x="120" y="220" width="440" height="56" rx="8" fill="#eaf2ff" stroke="#6b9eff" stroke-width="0.5"/>
+  <text x="340" y="240" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#15315f">把这一帧写进 ffmpeg 管道</text>
+  <text x="340" y="259" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#4c6a94">stdin.write(JPEG 字节)</text>
+
+  <path d="M340 276 L340 296 L185 296 L185 318" fill="none" stroke="#8a94a6" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <path d="M340 296 L495 296 L495 318" fill="none" stroke="#8a94a6" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+
+  <rect x="50" y="320" width="270" height="56" rx="8" fill="#fff4e0" stroke="#e0a23b" stroke-width="0.5"/>
+  <text x="185" y="340" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#6b4a12">返回 true：继续下一帧</text>
+  <text x="185" y="359" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#8a6a33">管道还有空间</text>
+
+  <rect x="360" y="320" width="270" height="56" rx="8" fill="#fff4e0" stroke="#e0a23b" stroke-width="0.5"/>
+  <text x="495" y="340" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#6b4a12">返回 false：等 drain</text>
+  <text x="495" y="359" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#8a6a33">管道已满，暂停送帧</text>
+
+  <path d="M185 376 L185 398 L495 398 L495 376" fill="none" stroke="#8a94a6" stroke-width="1.5"/>
+  <line x1="340" y1="398" x2="340" y2="418" stroke="#8a94a6" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+
+  <rect x="120" y="420" width="440" height="56" rx="8" fill="#eaf2ff" stroke="#6b9eff" stroke-width="0.5"/>
+  <text x="340" y="440" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#15315f">循环到最后一帧后结束</text>
+  <text x="340" y="459" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#4c6a94">stdin.end()，ffmpeg 封装并输出 output.mp4</text>
+</svg>
